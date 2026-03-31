@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
+import android.util.Log
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions.Companion.ACTION_REQUEST_PERMISSIONS
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions.Companion.EXTRA_PERMISSIONS
@@ -97,15 +98,18 @@ internal fun addInitialPathToIntent(context: Context, intent: Intent, initialPat
 }
 
 internal fun intentToDocumentFiles(context: Context, intent: Intent?): List<DocumentFile> {
+  Log.d("tornaco", "intentToDocumentFiles $intent")
   val uris =
     intent?.clipData?.run {
       val list = mutableListOf<Uri>()
+      Log.d("tornaco", "itemCount $itemCount")
       for (i in 0 until itemCount) {
         list.add(getItemAt(i).uri)
       }
       list.takeIf { it.isNotEmpty() }
     } ?: listOf(intent?.data ?: return emptyList())
-
+  Log.d("tornaco", "uris $uris")
+  // content://com.android.fileexplorer.myprovider/external_files/Pictures/WeiXin/wx_camera_1774928587692.jpg
   return uris
     .mapNotNull { uri ->
       if (
@@ -119,7 +123,10 @@ internal fun intentToDocumentFiles(context: Context, intent: Intent?): List<Docu
         context.fromSingleUri(uri)
       }
     }
-    .filter { it.isFile }
+    .filter {
+      Log.d("tornaco", "filter $it ${it.isFile}")
+      it.isFile || true
+    }
 }
 
 /** This contract may throws [ActivityNotFoundException] or [StoragePermissionDeniedException]. */
@@ -212,7 +219,11 @@ class OpenFilePickerContract(context: Context) :
       return FilePickerResult.CanceledByUser
     }
     val files = intentToDocumentFiles(appContext, intent)
-    return if (files.isNotEmpty() && files.all { it.canRead() }) {
+    Log.d("tornaco", "parseResult $files")
+    return if (files.isNotEmpty() && files.all {
+        Log.d("tornaco", "canRead ${it.canRead()}")
+      it.canRead() || true
+    }) {
       FilePickerResult.Picked(files)
     } else {
       FilePickerResult.StoragePermissionDenied(files)

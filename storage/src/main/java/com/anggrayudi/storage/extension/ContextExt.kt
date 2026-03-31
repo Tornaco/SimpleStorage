@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.documentfile.provider.DocumentFile
 
 /**
@@ -51,6 +52,7 @@ fun Context.fromTreeUri(fileUri: Uri) =
 fun Context.fromSingleUri(fileUri: Uri) =
   try {
     DocumentFile.fromSingleUri(this, fileUri)
-  } catch (_: Exception) {
+  } catch (e: Exception) {
+    Log.e("tornaco", "fromSingleUri ${e.stackTraceToString()}")
     null
   }
